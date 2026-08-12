@@ -1,0 +1,166 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CMCSPrototype</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/CMCSPrototype.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    <!-- Custom CSS for table headers -->
+    <style>
+        .table-dark th {
+            color: #ffffff !important;
+            background-color: #212529 !important;
+        }
+
+        body {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                @if (CMCSPrototype.Helpers.SessionHelper.IsLoggedIn(Context.Session))
+                {
+                    var role = CMCSPrototype.Helpers.SessionHelper.GetUserRole(Context.Session);
+                    if (role == CMCSPrototype.Models.UserRoles.HR)
+                    {
+                        <a class="navbar-brand" asp-controller="HR" asp-action="Dashboard">CMCS</a>
+                    }
+                    else if (role == CMCSPrototype.Models.UserRoles.Lecturer)
+                    {
+                        <a class="navbar-brand" asp-controller="Lecturer" asp-action="SubmitClaim">CMCS</a>
+                    }
+                    else if (role == CMCSPrototype.Models.UserRoles.Coordinator)
+                    {
+                        <a class="navbar-brand" asp-controller="Coordinator" asp-action="PendingClaims">CMCS</a>
+                    }
+                    else if (role == CMCSPrototype.Models.UserRoles.Manager)
+                    {
+                        <a class="navbar-brand" asp-controller="Manager" asp-action="PendingApproval">CMCS</a>
+                    }
+                    else
+                    {
+                        <a class="navbar-brand" asp-controller="Home" asp-action="Index">CMCS</a>
+                    }
+                }
+                else
+                {
+                    <a class="navbar-brand" asp-controller="Account" asp-action="Login">CMCS</a>
+                }
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        @if (CMCSPrototype.Helpers.SessionHelper.IsLoggedIn(Context.Session))
+                        {
+                            var role = CMCSPrototype.Helpers.SessionHelper.GetUserRole(Context.Session);
+
+                            @if (role == CMCSPrototype.Models.UserRoles.HR)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="HR" asp-action="Dashboard">
+                                        <i class="bi bi-speedometer2"></i> Dashboard
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="HR" asp-action="ManageUsers">
+                                        <i class="bi bi-people"></i> Manage Users
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="HR" asp-action="Reports">
+                                        <i class="bi bi-file-earmark-bar-graph"></i> Reports
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Manager" asp-action="AllClaims">
+                                        <i class="bi bi-list-check"></i> All Claims
+                                    </a>
+                                </li>
+                            }
+                            else if (role == CMCSPrototype.Models.UserRoles.Lecturer)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Lecturer" asp-action="SubmitClaim">
+                                        <i class="bi bi-file-earmark-plus"></i> Submit Claim
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Lecturer" asp-action="ClaimHistory">
+                                        <i class="bi bi-clock-history"></i> My Claims
+                                    </a>
+                                </li>
+                            }
+                            else if (role == CMCSPrototype.Models.UserRoles.Coordinator)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Coordinator" asp-action="PendingClaims">
+                                        <i class="bi bi-clipboard-check"></i> Pending Verification
+                                    </a>
+                                </li>
+                            }
+                            else if (role == CMCSPrototype.Models.UserRoles.Manager)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Manager" asp-action="PendingApproval">
+                                        <i class="bi bi-clipboard-check"></i> Pending Approval
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Manager" asp-action="AllClaims">
+                                        <i class="bi bi-list-check"></i> All Claims
+                                    </a>
+                                </li>
+                            }
+                        }
+                    </ul>
+                    <ul class="navbar-nav">
+                        @if (CMCSPrototype.Helpers.SessionHelper.IsLoggedIn(Context.Session))
+                        {
+                            <li class="nav-item">
+                                <span class="nav-link text-dark">
+                                    <i class="bi bi-person-circle"></i>
+                                    @CMCSPrototype.Helpers.SessionHelper.GetUserName(Context.Session)
+                                    (@CMCSPrototype.Helpers.SessionHelper.GetUserRole(Context.Session))
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Logout">
+                                    <i class="bi bi-box-arrow-right"></i> Logout
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link btn btn-primary text-white" asp-controller="Account" asp-action="Login">
+                                    <i class="bi bi-box-arrow-in-right"></i> Login
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

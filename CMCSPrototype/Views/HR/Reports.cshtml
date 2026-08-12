@@ -1,0 +1,95 @@
+﻿@model IEnumerable<CMCSPrototype.Models.Claim>
+
+@{
+    ViewData["Title"] = "Reports & Invoices";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Reports & Invoices</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="mb-3">
+        <a asp-action="Dashboard" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Summary</h5>
+                <p class="card-text">
+                    <strong>Total Approved Claims:</strong> @Model.Count()<br />
+                    <strong>Total Amount to Pay:</strong> R @Model.Sum(c => c.TotalAmount).ToString("N2")
+                </p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Lecturer</th>
+                        <th>Period</th>
+                        <th>Hours</th>
+                        <th>Rate</th>
+                        <th>Total Amount</th>
+                        <th>Approved By</th>
+                        <th>Approved Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var claim in Model)
+                    {
+                        <tr>
+                            <td>@claim.ClaimId</td>
+                            <td>@(claim.Lecturer != null ? $"{claim.Lecturer.FirstName} {claim.Lecturer.LastName}" : "N/A")</td>
+                            <td>@claim.PeriodStart.ToString("dd/MM/yyyy") - @claim.PeriodEnd.ToString("dd/MM/yyyy")</td>
+                            <td>@claim.HoursWorked</td>
+                            <td>R @claim.HourlyRate.ToString("N2")</td>
+                            <td>R @claim.TotalAmount.ToString("N2")</td>
+                            <td>@(claim.ApprovedByUser != null ? $"{claim.ApprovedByUser.FirstName} {claim.ApprovedByUser.LastName}" : "N/A")</td>
+                            <td>@(claim.ApprovedDate?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")</td>
+                            <td>
+                                <a asp-action="GenerateInvoice" asp-route-claimId="@claim.ClaimId" class="btn btn-sm btn-primary" target="_blank">
+                                    <i class="bi bi-file-earmark-pdf"></i> Invoice
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="table-info">
+                        <td colspan="5" class="text-end"><strong>Total:</strong></td>
+                        <td><strong>R @Model.Sum(c => c.TotalAmount).ToString("N2")</strong></td>
+                        <td colspan="3"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info" role="alert">
+            <i class="bi bi-info-circle"></i> No approved claims found. Invoices will appear here once claims are approved.
+        </div>
+    }
+</div>

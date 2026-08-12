@@ -1,0 +1,134 @@
+﻿@model CMCSPrototype.Models.Claim
+
+@{
+    ViewData["Title"] = "Invoice";
+    Layout = null; // No layout for printing
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Invoice - Claim @Model.ClaimId</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            padding: 30px;
+        }
+
+        .invoice-header {
+            border-bottom: 3px solid #333;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .invoice-details {
+            margin-bottom: 30px;
+        }
+
+        .invoice-table th {
+            background-color: #f8f9fa;
+        }
+
+        .total-row {
+            font-size: 1.2em;
+            font-weight: bold;
+            background-color: #e9ecef;
+        }
+
+        @@media print {
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Print Button -->
+        <div class="no-print mb-3">
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="bi bi-printer"></i> Print Invoice
+            </button>
+            <a href="javascript:window.close()" class="btn btn-secondary">Close</a>
+        </div>
+
+        <!-- Invoice Header -->
+        <div class="invoice-header">
+            <div class="row">
+                <div class="col-md-6">
+                    <h1>INVOICE</h1>
+                    <p class="mb-0"><strong>Contract Monthly Claim System</strong></p>
+                    <p class="mb-0">The Independent Institute of Education</p>
+                    <p class="mb-0">123 Education Street, Johannesburg</p>
+                    <p class="mb-0">Tel: (011) 123-4567</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <h3>Invoice #@Model.ClaimId</h3>
+                    <p class="mb-0"><strong>Date:</strong> @DateTime.Now.ToString("dd/MM/yyyy")</p>
+                    <p class="mb-0"><strong>Claim Period:</strong> @Model.PeriodStart.ToString("dd/MM/yyyy") - @Model.PeriodEnd.ToString("dd/MM/yyyy")</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lecturer Details -->
+        <div class="invoice-details">
+            <h4>Bill To:</h4>
+            <p class="mb-0"><strong>@(Model.Lecturer != null ? $"{Model.Lecturer.FirstName} {Model.Lecturer.LastName}" : "N/A")</strong></p>
+            <p class="mb-0">@(Model.Lecturer?.Email ?? "N/A")</p>
+            <p class="mb-0">Lecturer ID: @Model.LecturerId</p>
+        </div>
+
+        <!-- Claim Details Table -->
+        <table class="table table-bordered invoice-table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th class="text-end">Hours Worked</th>
+                    <th class="text-end">Hourly Rate</th>
+                    <th class="text-end">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <strong>Lecturer Services</strong><br />
+                        Period: @Model.PeriodStart.ToString("dd/MM/yyyy") to @Model.PeriodEnd.ToString("dd/MM/yyyy")<br />
+                        @if (!string.IsNullOrEmpty(Model.AdditionalNotes))
+                        {
+                            <small class="text-muted">Notes: @Model.AdditionalNotes</small>
+                        }
+                    </td>
+                    <td class="text-end">@Model.HoursWorked</td>
+                    <td class="text-end">R @Model.HourlyRate.ToString("N2")</td>
+                    <td class="text-end">R @Model.TotalAmount.ToString("N2")</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td colspan="3" class="text-end">TOTAL AMOUNT DUE:</td>
+                    <td class="text-end">R @Model.TotalAmount.ToString("N2")</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <!-- Approval Details -->
+        <div class="invoice-details mt-4">
+            <h5>Approval Information</h5>
+            <p class="mb-1"><strong>Verified By:</strong> @(Model.VerifiedByUser != null ? $"{Model.VerifiedByUser.FirstName} {Model.VerifiedByUser.LastName}" : "N/A")</p>
+            <p class="mb-1"><strong>Verified Date:</strong> @(Model.VerifiedDate?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")</p>
+            <p class="mb-1"><strong>Approved By:</strong> @(Model.ApprovedByUser != null ? $"{Model.ApprovedByUser.FirstName} {Model.ApprovedByUser.LastName}" : "N/A")</p>
+            <p class="mb-1"><strong>Approved Date:</strong> @(Model.ApprovedDate?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")</p>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-5 pt-3 border-top text-center text-muted">
+            <p class="mb-0">Thank you for your service!</p>
+            <p class="mb-0">Payment will be processed within 30 business days.</p>
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

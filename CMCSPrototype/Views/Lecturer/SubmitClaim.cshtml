@@ -1,0 +1,169 @@
+﻿@{
+    ViewData["Title"] = "Submit Claim";
+}
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        <h4>Errors:</h4>
+        <ul>
+            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+            {
+                <li>@error.ErrorMessage</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">Submit Monthly Claim</h3>
+            </div>
+            <div class="card-body">
+
+                <form asp-controller="Lecturer" asp-action="SubmitClaim" method="post" enctype="multipart/form-data" id="claimForm">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label for="lecturerName" class="form-label">Lecturer Name</label>
+                        <input type="text" class="form-control" id="lecturerName" name="LecturerName"
+                               placeholder="Enter your full name" required>
+                    </div>
+
+                        <div class="row">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="periodStart" class="form-label">Period Start Date</label>
+                            <input type="date" class="form-control" id="periodStart" name="PeriodStart" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="periodEnd" class="form-label">Period End Date</label>
+                            <input type="date" class="form-control" id="periodEnd" name="PeriodEnd" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="hoursWorked" class="form-label">Hours Worked</label>
+                            <input type="number" class="form-control" id="hoursWorked" name="HoursWorked"
+                                   min="0" step="0.5" placeholder="e.g., 40" required>
+                        </div>
+                  
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="totalAmount" class="form-label">Total Amount (ZAR)</label>
+                        <input type="number" class="form-control bg-light" id="totalAmount"
+                               readonly placeholder="Auto-calculated">
+                        <small class="text-muted">This will be calculated automatically</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="additionalNotes" class="form-label">Additional Notes</label>
+                        <textarea class="form-control" id="additionalNotes" name="AdditionalNotes"
+                                  rows="4" placeholder="Enter any additional information about this claim..."></textarea>
+                    </div>
+
+                        <div class="mb-4">
+                            <label for="supportingDocument" class="form-label">Supporting Document</label>
+                            <input type="file" class="form-control" id="supportingDocument" name="SupportingDocument"
+                                   accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png">
+                            <span id="fileError" class="text-danger" style="display:none;"></span>
+                            <small class="text-muted d-block">Accepted formats: PDF, DOCX, XLSX, JPG, PNG (Max 5MB)</small>
+                            <div id="fileInfo" class="mt-2 text-success"></div>
+                        </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> Submit Claim
+                        </button>
+                        <a asp-action="ClaimHistory" class="btn btn-outline-secondary">
+                            View My Claims History
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // File validation when file is selected
+        document.getElementById('supportingDocument').addEventListener('change', function(e) {
+            const fileInput = this;
+            const fileError = document.getElementById('fileError');
+            const fileInfo = document.getElementById('fileInfo');
+            const file = fileInput.files[0];
+
+            if (file) {
+                const allowedExtensions = ['.pdf', '.docx', '.xlsx', '.jpg', '.jpeg', '.png'];
+                const fileName = file.name.toLowerCase();
+                const fileSize = (file.size / 1024 / 1024).toFixed(2);
+                let isValid = false;
+
+                // Check file type
+                for (let i = 0; i < allowedExtensions.length; i++) {
+                    if (fileName.endsWith(allowedExtensions[i])) {
+                        isValid = true;
+                        break;
+                    }
+                }
+
+                if (!isValid) {
+                    fileError.textContent = 'Invalid file type. Only PDF, DOCX, XLSX, JPG, and PNG files are allowed.';
+                    fileError.style.display = 'block';
+                    fileInfo.innerHTML = '';
+                    fileInput.value = ''; // Clear the invalid file
+                    return;
+                }
+
+                // Check file size
+                if (file.size > 5 * 1024 * 1024) {
+                    fileError.textContent = 'File size cannot exceed 5MB.';
+                    fileError.style.display = 'block';
+                    fileInfo.innerHTML = '';
+                    fileInput.value = ''; // Clear the invalid file
+                    return;
+                }
+
+                // File is valid
+                fileError.style.display = 'none';
+                fileInfo.innerHTML = `<strong>Selected:</strong> ${file.name} (${fileSize} MB)`;
+            } else {
+                fileError.style.display = 'none';
+                fileInfo.innerHTML = '';
+            }
+        });
+
+        // Validate dates on form submit
+        document.getElementById('claimForm').addEventListener('submit', function(e) {
+            const startDate = new Date(document.getElementById('periodStart').value);
+            const endDate = new Date(document.getElementById('periodEnd').value);
+
+            if (endDate < startDate) {
+                e.preventDefault();
+                alert('Period End Date cannot be before Period Start Date!');
+            }
+        });
+    </script>
+}

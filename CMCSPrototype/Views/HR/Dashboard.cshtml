@@ -1,0 +1,63 @@
+﻿@{
+    ViewData["Title"] = "HR Dashboard";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">HR Dashboard</h2>
+
+    <div class="row">
+        <!-- Statistics Cards -->
+        <div class="col-md-4 mb-4">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-people-fill"></i> Total Users</h5>
+                    <h2 class="card-text">@ViewBag.TotalUsers</h2>
+                    <p class="card-text">Lecturers: @ViewBag.TotalLecturers</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-file-earmark-text"></i> Total Claims</h5>
+                    <h2 class="card-text">@ViewBag.TotalClaims</h2>
+                    <p class="card-text">Pending: @ViewBag.PendingClaims | Approved: @ViewBag.ApprovedClaims</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-currency-dollar"></i> Total Payments</h5>
+                    <h2 class="card-text">R @ViewBag.TotalPayments.ToString("N2")</h2>
+                    <p class="card-text">From approved claims</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <h4 class="mb-3">Quick Actions</h4>
+            <div class="list-group">
+                <a asp-action="ManageUsers" class="list-group-item list-group-item-action">
+                    <i class="bi bi-people"></i> Manage Users
+                    <span class="badge bg-primary rounded-pill float-end">@ViewBag.TotalUsers</span>
+                </a>
+                <a asp-action="CreateUser" class="list-group-item list-group-item-action">
+                    <i class="bi bi-person-plus"></i> Create New User
+                </a>
+                <a asp-action="Reports" class="list-group-item list-group-item-action">
+                    <i class="bi bi-file-earmark-bar-graph"></i> View Reports & Invoices
+                    <span class="badge bg-success rounded-pill float-end">@ViewBag.ApprovedClaims</span>
+                </a>
+                <a asp-controller="Manager" asp-action="AllClaims" class="list-group-item list-group-item-action">
+                    <i class="bi bi-list-check"></i> View All Claims
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
